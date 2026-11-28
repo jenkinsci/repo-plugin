@@ -63,10 +63,6 @@ class ChangeLog extends ChangeLogParser {
 	private static Logger debug =
 		Logger.getLogger("hudson.plugins.repo.ChangeLog");
 
-	// TODO: Really need to add some unit tests for this class. That might
-	// require creating git commits, which will be tricky. See the git plugin
-	// for some possibilities.
-
 	@Override
 	@SuppressWarnings("unchecked")
 	public RepoChangeLogSet parse(
@@ -310,7 +306,8 @@ class ChangeLog extends ChangeLogParser {
 		final XStream2 xs = new XStream2();
 		final AtomicFileWriter w = new AtomicFileWriter(changelogFile);
 		try {
-			w.write("<?xml version='1.0' encoding='UTF-8'?>\n");
+			// XStream2 escapes control characters according to XML 1.1.
+			w.write("<?xml version='1.1' encoding='UTF-8'?>\n");
 			xs.toXML(logs, w);
 			w.commit();
 		} catch (final StreamException e) {
