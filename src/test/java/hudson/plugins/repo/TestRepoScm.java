@@ -71,4 +71,13 @@ public class TestRepoScm extends TestCase {
 		scm.setWorktree(true);
 		assertEquals(true, scm.isWorktree());
 	}
+
+	public void testSuperprojectRevision() {
+		RepoScm scm = new RepoScm("http://manifesturl");
+		assertNull(scm.getSuperprojectRevision());
+		scm.setSuperprojectRevision(" 0123abcd ");
+		assertEquals("0123abcd", scm.getSuperprojectRevision());
+		scm.setSuperprojectRevision("");
+		assertNull(scm.getSuperprojectRevision());
+	}
 }

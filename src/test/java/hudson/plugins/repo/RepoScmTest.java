@@ -22,6 +22,7 @@ public class RepoScmTest {
         final String manifestRepositoryUrl = "https://gerrit/projects/platform.git";
         RepoScm scm = new RepoScm(manifestRepositoryUrl);
         scm.setCleanFirst(true);
+        scm.setSuperprojectRevision("0123abcd");
         project.setScm(scm);
         project.getBuildersList().add(new Shell("ecgo hello"));
         project.save();
@@ -29,6 +30,7 @@ public class RepoScmTest {
         project = j.jenkins.getItemByFullName(project.getFullName(), FreeStyleProject.class);
         scm = (RepoScm) project.getScm();
         assertTrue(scm.isCleanFirst());
+        assertEquals("0123abcd", scm.getSuperprojectRevision());
         assertEquals(manifestRepositoryUrl, scm.getManifestRepositoryUrl());
     }
 }

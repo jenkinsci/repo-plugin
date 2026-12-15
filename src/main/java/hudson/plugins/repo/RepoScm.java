@@ -134,6 +134,7 @@ public class RepoScm extends SCM implements Serializable {
 	@CheckForNull private boolean worktree;
 	@CheckForNull private boolean noSync;
 	@CheckForNull private boolean gitLfs;
+	@CheckForNull private String superprojectRevision;
 
 	/**
 	 * Returns the manifest repository URL.
@@ -389,6 +390,15 @@ public class RepoScm extends SCM implements Serializable {
 	}
 
 	/**
+	 * Returns the superproject revision. By default, this is null and repo
+	 * does not sync to a superproject commit.
+	 */
+	@Exported
+	public String getSuperprojectRevision() {
+		return superprojectRevision;
+	}
+
+	/**
 	 * Returns the value of extraEnvVars.
 	 */
 	@Exported
@@ -509,6 +519,7 @@ public class RepoScm extends SCM implements Serializable {
 		worktree = false;
 		noSync = false;
 		gitLfs = false;
+		superprojectRevision = null;
 	}
 
 	/**
@@ -816,6 +827,20 @@ public class RepoScm extends SCM implements Serializable {
 	}
 
 	/**
+	 * Set the superproject revision.
+	 *
+	 * @param superprojectRevision
+	 *            If not null, add the "--use-superproject" option when
+	 *            executing "repo init" and the "--superproject-revision"
+	 *            option when executing "repo sync".
+	 */
+	@DataBoundSetter
+	public void setSuperprojectRevision(
+			@CheckForNull final String superprojectRevision) {
+		this.superprojectRevision = Util.fixEmptyAndTrim(superprojectRevision);
+	}
+
+	/**
 	 * Sets list of projects which changes will be ignored when
 	 * calculating whether job needs to be rebuild. This field corresponds
 	 * to serverpath i.e. "name" section of the manifest.
@@ -1071,6 +1096,10 @@ public class RepoScm extends SCM implements Serializable {
 		if (fetchSubmodules) {
 			commands.add("--fetch-submodules");
 		}
+		if (superprojectRevision != null) {
+			commands.add("--superproject-revision="
+					+ env.expand(superprojectRevision));
+		}
 		if (repoUrl != null) {
 			// When repoUrl is set, we allow for unsigned repo tool
 			// versions; so --no-repo-verify must be set both in init
@@ -1155,6 +1184,9 @@ public class RepoScm extends SCM implements Serializable {
 		}
 		if (gitLfs) {
 			commands.add("--git-lfs");
+		}
+		if (superprojectRevision != null) {
+			commands.add("--use-superproject");
 		}
 		int returnCode =
 				launcher.launch().stdout(logger).pwd(workspace)
